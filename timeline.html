@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>گاه‌شمار پروژه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,300;1,300&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --linen:#F5F0E8;--sage:#E8EDE6;--mist:#D4DDD9;--slate:#8FA3A0;
+  --deep:#2C2E30;--blush:#C9A99A;--blush-d:#A07D6E;
+  --card-bg:rgba(255,255,255,0.62);--thread:#C2CEC8;
+  --fa:'Vazirmatn','Tahoma',sans-serif;
+  --ease:cubic-bezier(0.25,0.8,0.25,1);
+  --spring:cubic-bezier(0.16,1,0.3,1);
+  --bg-r:245;--bg-g:240;--bg-b:232;
+}
+html{direction:rtl;height:100%}
+body{
+  height:100%;overflow:hidden;
+  background:rgb(var(--bg-r),var(--bg-g),var(--bg-b));
+  font-family:var(--fa);color:var(--deep);
+}
+
+/* ── پس‌زمینه ── */
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;width:100%;height:100%}
+#bg-bloom{position:fixed;inset:0;z-index:0;pointer-events:none;transition:background 1.2s var(--spring)}
+
+/* ── چیدمان ── */
+.site{position:relative;z-index:1;height:100vh;display:flex;flex-direction:column}
+
+/* ── هدر ── */
+header{
+  flex-shrink:0;padding:24px 44px 0;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.brand{font-weight:700;font-size:12px;color:var(--slate);white-space:nowrap}
+.project-title{
+  font-family:var(--fa);font-size:clamp(20px,3vw,38px);
+  font-weight:300;line-height:1.4;color:var(--deep);
+  text-align:center;flex:1;
+  transition:color .8s var(--spring);
+}
+.project-title strong{font-weight:700;color:var(--blush-d);transition:color .8s}
+.header-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
+
+/* ── دکمه‌ها ── */
+.btn{
+  font-family:var(--fa);font-size:12px;font-weight:500;
+  padding:7px 16px;border-radius:50px;border:1px solid transparent;
+  cursor:pointer;transition:all .2s var(--ease);white-space:nowrap;
+}
+.btn-ghost{background:transparent;border-color:var(--mist);color:var(--slate)}
+.btn-ghost:hover{background:rgba(255,255,255,.55);border-color:var(--slate);color:var(--deep)}
+.btn-primary{background:var(--blush);border-color:var(--blush);color:#fff}
+.btn-primary:hover{background:var(--blush-d);border-color:var(--blush-d)}
+
+/* ── منطقه اسکرول ── */
+.scroll-track-wrap{flex:1;overflow:hidden;padding:0 0 34px;position:relative}
+.arrow-hint{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:38px;height:38px;border-radius:50%;
+  background:rgba(255,255,255,.75);border:1px solid var(--mist);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .2s;z-index:10;
+  font-size:15px;color:var(--slate);backdrop-filter:blur(10px);
+}
+.arrow-hint:hover{background:#fff;color:var(--deep)}
+.arrow-hint.prev{right:12px}
+.arrow-hint.next{left:12px}
+
+/* ریل — بدون scroll-snap روی خود track، snap رو با JS کنترل می‌کنیم */
+.scroll-track{
+  display:flex;align-items:center;height:100%;
+  padding:24px 90px 12px;
+  overflow-x:scroll;overflow-y:hidden;
+  direction:rtl;
+  cursor:grab;
+  /* scrollbar پنهان */
+  scrollbar-width:none;-ms-overflow-style:none;
+}
+.scroll-track::-webkit-scrollbar{display:none}
+.scroll-track:active{cursor:grabbing}
+
+/* ── بلوک فاز ── */
+.era-block{
+  flex-shrink:0;display:flex;flex-direction:column;align-items:center;
+  padding:0 18px;opacity:0;animation:fadeUp .6s var(--ease) forwards;
+}
+.era-label{
+  font-size:10px;font-weight:700;color:var(--slate);
+  margin-bottom:8px;white-space:nowrap;
+}
+.era-dot{
+  width:10px;height:10px;border-radius:50%;
+  background:var(--thread);border:2px solid rgba(245,240,232,.85);
+  box-shadow:0 0 0 2px var(--thread);
+}
+
+/* ── کارت ── */
+.moment{
+  flex-shrink:0;width:clamp(264px,21vw,316px);
+  margin:0 12px;direction:rtl;
+  opacity:0;animation:fadeUp .65s var(--ease) forwards;
+  /* نشانه‌گذار snap برای JS */
+}
+.moment-card{
+  background:var(--card-bg);
+  border:1px solid rgba(194,206,200,.52);border-radius:20px;
+  backdrop-filter:blur(18px) saturate(1.2);
+  -webkit-backdrop-filter:blur(18px) saturate(1.2);
+  overflow:hidden;
+  transition:transform .35s var(--spring),box-shadow .35s var(--spring);
+  will-change:transform;
+}
+.moment-card:hover{transform:translateY(-6px) scale(1.013);box-shadow:0 18px 44px rgba(44,46,48,.11)}
+.moment-image{width:100%;height:148px;object-fit:cover;display:block}
+.moment-image-placeholder{
+  width:100%;height:148px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;font-weight:700;user-select:none;
+}
+.moment-body{padding:16px 18px 17px;text-align:right}
+.moment-date{font-size:10px;font-weight:700;color:var(--blush-d);margin-bottom:5px}
+.moment-title{font-size:16px;font-weight:700;line-height:1.5;color:var(--deep);margin-bottom:7px}
+.moment-text{font-size:12px;font-weight:300;line-height:1.9;color:#5a6160}
+.moment-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;justify-content:flex-end}
+.tag{
+  font-size:10px;font-weight:500;padding:3px 9px;
+  border-radius:50px;background:rgba(232,237,230,.75);color:var(--slate);
+}
+.moment-footer{
+  padding:9px 18px 12px;border-top:1px solid rgba(194,206,200,.38);
+  display:flex;align-items:center;justify-content:space-between;direction:rtl;
+}
+.moment-actions{display:flex;gap:6px}
+.icon-btn{
+  width:28px;height:28px;border-radius:50%;
+  border:1px solid var(--mist);background:transparent;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:var(--slate);font-size:12px;transition:all .2s;font-family:var(--fa);
+}
+.icon-btn:hover{background:rgba(255,255,255,.75);border-color:var(--slate);color:var(--deep)}
+.icon-btn.danger:hover{background:#fdecea;border-color:#e0a09a;color:#b94540}
+
+/* ── کارت افزودن ── */
+.add-moment{
+  flex-shrink:0;width:clamp(200px,16vw,240px);height:220px;
+  margin:0 24px;display:flex;align-items:center;justify-content:center;
+  border:1.5px dashed var(--mist);border-radius:20px;
+  cursor:pointer;transition:all .28s var(--spring);
+  flex-direction:column;gap:10px;color:var(--slate);
+  font-size:11.5px;font-weight:500;user-select:none;
+  opacity:0;animation:fadeUp .65s var(--ease) forwards;
+  background:rgba(255,255,255,.18);direction:rtl;
+}
+.add-moment:hover{border-color:var(--blush);color:var(--blush-d);background:rgba(201,169,154,.08)}
+.add-icon{
+  width:36px;height:36px;border-radius:50%;border:1.5px solid currentColor;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;font-weight:300;transition:transform .28s var(--spring);
+}
+.add-moment:hover .add-icon{transform:scale(1.12) rotate(90deg)}
+
+/* ── نقطه‌های پیشرفت — sync کامل با JS ── */
+.progress-dots{
+  flex-shrink:0;display:flex;justify-content:center;
+  align-items:center;gap:7px;padding:0 0 16px;
+  position:relative;
+}
+/* خط پیوند پشت نقطه‌ها */
+.progress-dots::before{
+  content:'';position:absolute;top:50%;left:0;right:0;
+  height:1px;background:var(--mist);z-index:0;
+  transform:translateY(-50%);
+}
+.dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--mist);border:1.5px solid transparent;
+  transition:
+    width .4s var(--spring),
+    height .4s var(--spring),
+    background .4s var(--spring),
+    box-shadow .4s var(--spring),
+    transform .4s var(--spring);
+  cursor:pointer;position:relative;z-index:1;flex-shrink:0;
+}
+.dot:hover{background:var(--slate);transform:scale(1.2)}
+.dot.active{
+  width:10px;height:10px;
+  background:var(--blush-d);
+  border-color:rgba(201,169,154,.4);
+  box-shadow:0 0 0 4px rgba(201,169,154,.22);
+  transform:scale(1);
+}
+
+/* ── پانل کناری ── */
+.panel-backdrop{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(44,46,48,.2);backdrop-filter:blur(3px);
+  opacity:0;pointer-events:none;transition:opacity .35s;
+}
+.panel-backdrop.open{opacity:1;pointer-events:all}
+.panel{
+  position:fixed;top:0;right:-520px;height:100vh;
+  width:480px;max-width:95vw;
+  background:rgb(var(--bg-r),var(--bg-g),var(--bg-b));
+  border-left:1px solid var(--mist);
+  z-index:101;display:flex;flex-direction:column;
+  transition:right .4s var(--spring);overflow-y:auto;
+  direction:rtl;text-align:right;
+}
+.panel.open{right:0}
+.panel-header{
+  padding:26px 26px 15px;border-bottom:1px solid var(--mist);
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;background:inherit;z-index:1;
+}
+.panel-title{font-size:19px;font-weight:700}
+.panel-body{padding:22px 26px 34px;flex:1}
+.field{margin-bottom:17px}
+.field label{
+  display:block;font-size:11px;font-weight:700;
+  color:var(--slate);margin-bottom:5px;
+}
+.field input,.field textarea{
+  width:100%;font-family:var(--fa);font-size:13px;font-weight:400;
+  color:var(--deep);background:rgba(255,255,255,.65);
+  border:1px solid var(--mist);border-radius:10px;
+  padding:10px 12px;outline:none;transition:border-color .2s;resize:vertical;
+  direction:rtl;text-align:right;
+}
+.field input:focus,.field textarea:focus{border-color:var(--slate);background:rgba(255,255,255,.9)}
+.field textarea{min-height:76px}
+.img-preview{
+  width:100%;height:115px;border:1px dashed var(--mist);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;overflow:hidden;background:var(--sage);
+  transition:border-color .2s;margin-top:5px;
+}
+.img-preview:hover{border-color:var(--slate)}
+.img-preview img{width:100%;height:100%;object-fit:cover}
+.img-preview-label{font-size:12px;color:var(--slate);display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none}
+.tags-input-wrap{
+  display:flex;flex-wrap:wrap;gap:5px;
+  border:1px solid var(--mist);border-radius:10px;
+  padding:6px 8px;background:rgba(255,255,255,.65);
+  cursor:text;min-height:40px;direction:rtl;
+}
+.tags-input-wrap .tag-chip{
+  display:flex;align-items:center;gap:4px;
+  background:var(--sage);color:var(--slate);
+  border-radius:50px;padding:2px 9px;font-size:11px;font-weight:500;
+}
+.tag-chip .rm{cursor:pointer;font-size:13px;opacity:.6}
+.tag-chip .rm:hover{opacity:1}
+.tags-input-wrap input{
+  border:none;background:transparent;font-family:var(--fa);
+  font-size:13px;color:var(--deep);outline:none;
+  padding:2px 3px;min-width:70px;flex:1;direction:rtl;text-align:right;
+}
+.color-picker-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px}
+.color-dot-btn{
+  width:24px;height:24px;border-radius:50%;
+  border:2px solid transparent;cursor:pointer;transition:transform .15s;
+}
+.color-dot-btn:hover{transform:scale(1.2)}
+.color-dot-btn.selected{border-color:var(--deep)}
+.panel-footer{
+  padding:14px 26px 24px;border-top:1px solid var(--mist);
+  display:flex;gap:9px;position:sticky;bottom:0;background:inherit;
+}
+
+/* ── تنظیمات ── */
+.settings-modal{
+  position:fixed;inset:0;z-index:110;
+  background:rgba(44,46,48,.22);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .3s;
+}
+.settings-modal.open{opacity:1;pointer-events:all}
+.settings-box{
+  background:rgb(var(--bg-r),var(--bg-g),var(--bg-b));
+  border:1px solid var(--mist);border-radius:20px;
+  padding:30px 34px;width:450px;max-width:92vw;
+  transform:scale(.95);transition:transform .3s var(--spring);
+  direction:rtl;text-align:right;
+}
+.settings-modal.open .settings-box{transform:scale(1)}
+.settings-title{font-size:20px;font-weight:700;margin-bottom:18px}
+.settings-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:11px 0;border-bottom:1px solid var(--mist);font-size:13px;gap:16px;
+}
+.settings-row:last-of-type{border-bottom:none}
+.settings-row label{font-weight:500;flex:1}
+.settings-row small{color:var(--slate);font-size:11px;display:block;font-weight:400}
+.settings-row input[type=text]{
+  font-family:var(--fa);font-size:13px;color:var(--deep);
+  background:rgba(255,255,255,.7);border:1px solid var(--mist);
+  border-radius:8px;padding:7px 10px;outline:none;width:170px;
+  direction:rtl;text-align:right;
+}
+.settings-footer{display:flex;gap:9px;margin-top:18px}
+
+/* ── نشانگر فاز ── */
+.era-pill{
+  position:fixed;bottom:48px;left:50%;transform:translateX(-50%);
+  background:rgba(255,255,255,.78);border:1px solid var(--mist);
+  backdrop-filter:blur(12px);border-radius:50px;padding:5px 16px;
+  font-size:11px;font-weight:700;color:var(--slate);
+  opacity:0;transition:opacity .4s;pointer-events:none;z-index:5;
+}
+.era-pill.visible{opacity:1}
+
+/* ── پیام موقت ── */
+.toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(16px);
+  background:var(--deep);color:#fff;font-family:var(--fa);font-size:13px;
+  padding:9px 22px;border-radius:50px;
+  opacity:0;pointer-events:none;transition:all .3s var(--spring);
+  z-index:200;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(16px)}
+  to{opacity:1;transform:translateY(0)}
+}
+</style>
+</head>
+<body>
+<svg id="bg-canvas" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="grain">
+      <feTurbulence id="turb" type="fractalNoise" baseFrequency="0.68 0.72" numOctaves="4" seed="2" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feBlend in="SourceGraphic" mode="multiply"/>
+    </filter>
+    <filter id="ripple">
+      <feTurbulence id="turb2" type="turbulence" baseFrequency="0.015 0.010" numOctaves="3" seed="8" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+  <rect id="g-rect" width="100%" height="100%" filter="url(#grain)" opacity="0.042"/>
+  <ellipse id="e1" cx="20%" cy="35%" rx="38%" ry="28%" filter="url(#ripple)" opacity="0.055"/>
+  <ellipse id="e2" cx="75%" cy="65%" rx="30%" ry="20%" filter="url(#ripple)" opacity="0.045"/>
+  <ellipse id="e3" cx="55%" cy="20%" rx="22%" ry="14%" filter="url(#ripple)" opacity="0.038"/>
+</svg>
+<div id="bg-bloom"></div>
+
+<div class="site">
+  <header>
+    <span class="brand">گاه‌شمار</span>
+    <h1 class="project-title">سفر <strong id="projName">پروژه</strong> ما</h1>
+    <div class="header-actions">
+      <button class="btn btn-ghost" onclick="openSettings()">⚙ تنظیمات</button>
+      <button class="btn btn-primary" onclick="openPanel(null)">+ افزودن لحظه</button>
+    </div>
+  </header>
+
+  <div class="scroll-track-wrap">
+    <button class="arrow-hint prev" id="btnPrev" onclick="snapTo(activeIdx+1)" aria-label="قبلی">&#8592;</button>
+    <button class="arrow-hint next" id="btnNext" onclick="snapTo(activeIdx-1)" aria-label="بعدی">&#8594;</button>
+    <div class="scroll-track" id="track"></div>
+  </div>
+
+  <div class="progress-dots" id="dots"></div>
+</div>
+
+<div class="era-pill" id="eraPill"></div>
+<div class="panel-backdrop" id="backdrop" onclick="closePanel()"></div>
+
+<aside class="panel" id="panel" role="dialog" aria-label="ویرایشگر لحظه">
+  <div class="panel-header">
+    <h2 class="panel-title" id="panelTitle">لحظه جدید</h2>
+    <button class="icon-btn" onclick="closePanel()" aria-label="بستن">✕</button>
+  </div>
+  <div class="panel-body">
+    <div class="field"><label>تاریخ / برچسب زمانی</label>
+      <input type="text" id="pDate" placeholder="مثلاً: فروردین ۱۴۰۳ · هفته اول"/></div>
+    <div class="field"><label>عنوان</label>
+      <input type="text" id="pTitle" placeholder="نام این نقطه عطف…"/></div>
+    <div class="field"><label>توضیح</label>
+      <textarea id="pText" placeholder="در این لحظه چه اتفاقی افتاد؟"></textarea></div>
+    <div class="field">
+      <label>تصویر</label>
+      <div class="img-preview" id="imgPreview" onclick="document.getElementById('imgFile').click()">
+        <div class="img-preview-label" id="imgLabel">
+          <span style="font-size:20px">🖼</span><span>برای آپلود کلیک کنید</span>
+        </div>
+        <img id="imgPreviewEl" style="display:none" alt=""/>
+      </div>
+      <input type="file" id="imgFile" accept="image/*" style="display:none" onchange="handleImg(event)"/>
+      <input type="text" id="pImgUrl" placeholder="یا لینک تصویر را اینجا بچسبانید" style="margin-top:7px" oninput="handleImgUrl(this.value)"/>
+    </div>
+    <div class="field">
+      <label>برچسب‌ها <small style="font-size:10px;color:var(--slate);font-weight:400">Enter یا کاما برای افزودن</small></label>
+      <div class="tags-input-wrap" id="tagsWrap" onclick="document.getElementById('tagInput').focus()">
+        <input type="text" id="tagInput" placeholder="برچسب اضافه کنید…" onkeydown="handleTag(event)"/>
+      </div>
+    </div>
+    <div class="field"><label>رنگ تأکیدی</label>
+      <div class="color-picker-row" id="colorRow"></div></div>
+    <div class="field">
+      <label>عنوان فاز / دوران <small style="font-size:10px;color:var(--slate);font-weight:400">اختیاری</small></label>
+      <input type="text" id="pEra" placeholder="مثلاً: فاز ۱ · کشف"/></div>
+  </div>
+  <div class="panel-footer">
+    <button class="btn btn-primary" onclick="saveMoment()" style="flex:1">ذخیره لحظه</button>
+    <button class="btn btn-ghost" onclick="closePanel()">انصراف</button>
+  </div>
+</aside>
+
+<div class="settings-modal" id="settingsModal">
+  <div class="settings-box">
+    <h2 class="settings-title">تنظیمات گاه‌شمار</h2>
+    <div class="settings-row">
+      <div><label>نام پروژه</label><small>در عنوان صفحه</small></div>
+      <input type="text" id="sName" value="پروژه"/>
+    </div>
+    <div class="settings-row">
+      <div><label>زیرعنوان</label><small>پیش از نام پروژه</small></div>
+      <input type="text" id="sSubtitle" value="سفر"/>
+    </div>
+    <div class="settings-footer">
+      <button class="btn btn-primary" onclick="saveSettings()" style="flex:1">ذخیره</button>
+      <button class="btn btn-ghost" onclick="closeSettings()">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+//  داده‌ها و ثابت‌ها
+// ══════════════════════════════════════════════════════════════════
+const PALETTES=[
+  {bg:[245,240,232],b1:'18% 38%,rgba(201,169,154,.22)',b2:'82% 62%,rgba(143,163,160,.16)',grain:.042,seed:2, freq:'0.68 0.72',acc:'#A07D6E'},
+  {bg:[238,243,240],b1:'22% 50%,rgba(143,163,160,.24)',b2:'75% 40%,rgba(201,169,154,.13)',grain:.038,seed:5, freq:'0.60 0.55',acc:'#5F8F8A'},
+  {bg:[242,238,248],b1:'60% 30%,rgba(180,160,210,.20)',b2:'25% 68%,rgba(160,180,200,.15)',grain:.044,seed:9, freq:'0.72 0.80',acc:'#7A6A9A'},
+  {bg:[248,242,235],b1:'40% 60%,rgba(210,185,150,.22)',b2:'70% 30%,rgba(180,160,140,.17)',grain:.040,seed:3, freq:'0.55 0.62',acc:'#9A7A50'},
+  {bg:[235,243,240],b1:'15% 45%,rgba(120,170,155,.24)',b2:'80% 55%,rgba(160,200,185,.15)',grain:.036,seed:7, freq:'0.65 0.58',acc:'#4A8070'},
+  {bg:[248,238,238],b1:'50% 35%,rgba(210,155,155,.20)',b2:'30% 65%,rgba(190,170,160,.17)',grain:.042,seed:11,freq:'0.70 0.65',acc:'#A05060'},
+];
+const ACCENTS=['#C9A99A','#8FA3A0','#A8B9B0','#C4AED0','#B3C2A5','#D4B896','#95B0C2','#CDB8A9'];
+
+let moments=JSON.parse(localStorage.getItem('ch_fa_m')||'null')||[
+  {id:1,era:'فاز ۱ · کشف',date:'فروردین ۱۴۰۳',title:'آغاز پروژه',
+   text:'تیم برای اولین بار دور هم جمع شد. چشم‌انداز را تعریف کردیم، اهداف را هم‌راستا کردیم.',
+   tags:['برنامه‌ریزی','آغاز'],accent:'#C9A99A',img:''},
+  {id:2,era:'',date:'اردیبهشت ۱۴۰۳',title:'تحقیق و کشف',
+   text:'مصاحبه‌های عمیق، تحلیل رقبا و نقشه‌کشی کاربران. الگوها شروع به ظهور کردند.',
+   tags:['تحقیق','تجربه کاربری'],accent:'#8FA3A0',img:''},
+  {id:3,era:'فاز ۲ · ساخت',date:'خرداد ۱۴۰۳',title:'نمونه اولیه',
+   text:'طرح‌های اولیه در سه هفته به یک نمونه قابل کلیک تبدیل شدند. سریع و دقیق.',
+   tags:['طراحی','نمونه‌سازی'],accent:'#A8B9B0',img:''},
+  {id:4,era:'',date:'تیر ۱۴۰۳',title:'راه‌اندازی بتا',
+   text:'به ۵۰ کاربر اولیه ارسال شد. بازخورد صادقانه، سریع و ضروری بود.',
+   tags:['راه‌اندازی','بتا'],accent:'#D4B896',img:''},
+  {id:5,era:'فاز ۳ · رشد',date:'مرداد ۱۴۰۳',title:'انتشار عمومی',
+   text:'درها باز شدند. یک راه‌اندازی آرام که با انتقال دهان به دهان رشد کرد.',
+   tags:['انتشار','رشد'],accent:'#B3C2A5',img:''},
+];
+let settings=JSON.parse(localStorage.getItem('ch_fa_s')||'null')||{name:'پروژه',subtitle:'سفر'};
+let editId=null,cTags=[],cAccent=ACCENTS[0],cImg='';
+
+// ══════════════════════════════════════════════════════════════════
+//  موتور اسکرول — یک RAF loop مرکزی همه چیز را sync می‌کند
+// ══════════════════════════════════════════════════════════════════
+let scrollX   = 0;   // موقعیت فیزیکی فعلی (px)
+let targetX   = 0;   // موقعیت هدف
+let velX      = 0;   // سرعت برای اینرسی
+let snapX     = null;// هدف snap (null = آزاد)
+let dragging  = false;
+let dragStartX= 0;
+let dragScrollStart=0;
+let lastDragX = 0;
+let lastDragT = 0;
+let activeIdx = 0;   // ایندکس کارت فعال
+let palIdx    = -1;
+let eraPillTimer=null;
+let rafId     = null;
+
+function getTrack(){ return document.getElementById('track'); }
+function getCards(){
+  // فقط .moment ها — نه era-block نه add-moment
+  return [...getTrack().querySelectorAll('.moment')];
+}
+function maxScroll(){
+  const t=getTrack();
+  return Math.max(0, t.scrollWidth - t.clientWidth);
+}
+
+// ── محاسبه مرکز هر کارت (برای snap) ──
+function cardSnapPoints(){
+  const track=getTrack();
+  const cards=getCards();
+  const half=track.clientWidth/2;
+  return cards.map(c=> c.offsetLeft + c.offsetWidth/2 - half);
+}
+
+// ── تبدیل scrollX به موقعیت DOM در RTL ──
+// در RTL مرورگر: scrollLeft=0 یعنی راست‌ترین نقطه
+// ما scrollX را از چپ (LTR-style) حساب می‌کنیم
+function applyScroll(x){
+  const t=getTrack();
+  // چون direction:rtl است، scrollLeft منفی می‌شود در Chrome
+  // استفاده از scrollLeft مستقیم:
+  t.scrollLeft = -(maxScroll()-x);
+}
+
+// ── پیدا کردن نزدیک‌ترین ایندکس به scrollX ──
+function nearestIdx(x){
+  const pts=cardSnapPoints();
+  if(!pts.length) return 0;
+  let best=0, bestD=Infinity;
+  pts.forEach((p,i)=>{
+    const d=Math.abs(p-x);
+    if(d<bestD){bestD=d;best=i;}
+  });
+  return best;
+}
+
+// ── حلقه رندر اصلی ──
+function rafLoop(){
+  const mx=maxScroll();
+
+  if(snapX!==null){
+    // حرکت snap — spring دقیق
+    const diff=snapX-scrollX;
+    if(Math.abs(diff)<0.35){
+      scrollX=snapX;
+      snapX=null;
+      velX=0;
+    } else {
+      scrollX+=diff*0.115;
+    }
+  } else if(!dragging){
+    // اینرسی آزاد
+    scrollX+=velX;
+    velX*=0.88;
+    if(Math.abs(velX)<0.3){
+      velX=0;
+      // پس از توقف، به نزدیک‌ترین snap برو
+      const idx=nearestIdx(scrollX);
+      snapX=cardSnapPoints()[idx];
+    }
+  }
+
+  scrollX=Math.max(0,Math.min(mx,scrollX));
+  applyScroll(scrollX);
+  syncDots();
+  rafId=requestAnimationFrame(rafLoop);
+}
+
+function startRAF(){
+  if(!rafId) rafId=requestAnimationFrame(rafLoop);
+}
+function stopRAF(){
+  if(rafId){cancelAnimationFrame(rafId);rafId=null;}
+}
+
+// ── snap به ایندکس مشخص ──
+function snapTo(idx){
+  const pts=cardSnapPoints();
+  if(!pts.length) return;
+  idx=Math.max(0,Math.min(pts.length-1,idx));
+  snapX=pts[idx];
+  velX=0;
+  startRAF();
+}
+
+// ── sync نقطه‌ها با scrollX ──
+function syncDots(){
+  const pts=cardSnapPoints();
+  if(!pts.length) return;
+  // نزدیک‌ترین snap point
+  let best=0,bestD=Infinity;
+  pts.forEach((p,i)=>{const d=Math.abs(p-scrollX);if(d<bestD){bestD=d;best=i;}});
+
+  if(best!==activeIdx){
+    activeIdx=best;
+    document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===activeIdx));
+    applyPalette(activeIdx);
+    const m=moments[activeIdx];
+    if(m) showEraPill(m.era||m.date);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  Wheel → horizontal smooth
+// ══════════════════════════════════════════════════════════════════
+function initWheel(){
+  document.querySelector('.scroll-track-wrap').addEventListener('wheel',e=>{
+    if(document.getElementById('panel').classList.contains('open')) return;
+    e.preventDefault();
+    const d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;
+    snapX=null;
+    velX+=d*0.9;
+    if(velX>28)velX=28; if(velX<-28)velX=-28;
+    startRAF();
+  },{passive:false});
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  Drag (mouse + touch)
+// ══════════════════════════════════════════════════════════════════
+function initDrag(){
+  const track=getTrack();
+
+  // mouse
+  track.addEventListener('mousedown',e=>{
+    if(e.target.closest('button,.icon-btn')) return;
+    dragging=true; velX=0; snapX=null;
+    dragStartX=e.clientX;
+    dragScrollStart=scrollX;
+    lastDragX=e.clientX; lastDragT=performance.now();
+    track.style.userSelect='none';
+    startRAF();
+  });
+  window.addEventListener('mousemove',e=>{
+    if(!dragging) return;
+    const now=performance.now();
+    const dt=now-lastDragT||16;
+    const dx=e.clientX-lastDragX;
+    // در RTL کشیدن به راست = حرکت به قدیم (scrollX کاهش)
+    velX=-dx/dt*16;
+    lastDragX=e.clientX; lastDragT=now;
+    // حرکت مستقیم بدون اینرسی حین drag
+    scrollX=dragScrollStart-(e.clientX-dragStartX);
+    scrollX=Math.max(0,Math.min(maxScroll(),scrollX));
+    applyScroll(scrollX);
+  });
+  window.addEventListener('mouseup',()=>{
+    if(!dragging) return;
+    dragging=false;
+    track.style.userSelect='';
+    // پس از رها کردن: snap به نزدیک‌ترین
+    const idx=nearestIdx(scrollX);
+    snapX=cardSnapPoints()[idx];
+  });
+
+  // touch
+  track.addEventListener('touchstart',e=>{
+    dragging=true; velX=0; snapX=null;
+    dragStartX=e.touches[0].clientX;
+    dragScrollStart=scrollX;
+    lastDragX=e.touches[0].clientX; lastDragT=performance.now();
+    startRAF();
+  },{passive:true});
+  track.addEventListener('touchmove',e=>{
+    if(!dragging) return;
+    const now=performance.now();
+    const dt=now-lastDragT||16;
+    const dx=e.touches[0].clientX-lastDragX;
+    velX=-dx/dt*16;
+    lastDragX=e.touches[0].clientX; lastDragT=now;
+    scrollX=dragScrollStart-(e.touches[0].clientX-dragStartX);
+    scrollX=Math.max(0,Math.min(maxScroll(),scrollX));
+    applyScroll(scrollX);
+  },{passive:true});
+  track.addEventListener('touchend',()=>{
+    dragging=false;
+    const idx=nearestIdx(scrollX);
+    snapX=cardSnapPoints()[idx];
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  پس‌زمینه
+// ══════════════════════════════════════════════════════════════════
+function applyPalette(idx){
+  if(idx===palIdx) return;
+  palIdx=idx;
+  const p=PALETTES[idx%PALETTES.length];
+  const r=document.documentElement;
+  const from=[
+    +r.style.getPropertyValue('--bg-r')||245,
+    +r.style.getPropertyValue('--bg-g')||240,
+    +r.style.getPropertyValue('--bg-b')||232,
+  ];
+  let t=0;const dur=72;
+  (function step(){
+    t++;const e=1-Math.pow(1-t/dur,3);
+    r.style.setProperty('--bg-r',Math.round(from[0]+(p.bg[0]-from[0])*e));
+    r.style.setProperty('--bg-g',Math.round(from[1]+(p.bg[1]-from[1])*e));
+    r.style.setProperty('--bg-b',Math.round(from[2]+(p.bg[2]-from[2])*e));
+    if(t<dur) requestAnimationFrame(step);
+  })();
+  document.getElementById('bg-bloom').style.background=
+    `radial-gradient(ellipse 58% 68% at ${p.b1},transparent 65%),`+
+    `radial-gradient(ellipse 42% 52% at ${p.b2},transparent 62%)`;
+  document.getElementById('turb').setAttribute('baseFrequency',p.freq);
+  document.getElementById('turb').setAttribute('seed',p.seed);
+  document.getElementById('g-rect').setAttribute('opacity',p.grain);
+  const ex=[['20%','22%','50%','75%','15%','50%'][idx%6],['75%','60%','25%','80%','30%','70%'][idx%6],['55%','40%','70%','35%','55%','25%'][idx%6]];
+  const ey=[['35%','50%','30%','65%','45%','35%'][idx%6],['65%','40%','68%','55%','65%','30%'][idx%6],['20%','65%','20%','25%','30%','65%'][idx%6]];
+  document.getElementById('e1').setAttribute('cx',ex[0]); document.getElementById('e1').setAttribute('cy',ey[0]);
+  document.getElementById('e2').setAttribute('cx',ex[1]); document.getElementById('e2').setAttribute('cy',ey[1]);
+  document.getElementById('e3').setAttribute('cx',ex[2]); document.getElementById('e3').setAttribute('cy',ey[2]);
+  document.body.style.setProperty('--blush-d',p.acc);
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  رندر
+// ══════════════════════════════════════════════════════════════════
+function render(){
+  const track=getTrack();
+  const dotsEl=document.getElementById('dots');
+  track.innerHTML=''; dotsEl.innerHTML='';
+  document.getElementById('projName').textContent=settings.name;
+
+  moments.forEach((m,i)=>{
+    const delay=(i*.07+.04)+'s';
+    if(m.era){
+      const era=document.createElement('div');
+      era.className='era-block'; era.style.animationDelay=delay;
+      era.innerHTML=`<div class="era-label">${esc(m.era)}</div><div class="era-dot"></div>`;
+      track.appendChild(era);
+    }
+    const art=document.createElement('article');
+    art.className='moment'; art.style.animationDelay=delay; art.dataset.id=m.id;
+    const imgB=m.img
+      ?`<img class="moment-image" src="${m.img}" alt="${esc(m.title)}" loading="lazy"/>`
+      :`<div class="moment-image-placeholder"
+          style="background:linear-gradient(135deg,${h2r(m.accent,.16)} 0%,${h2r(m.accent,.34)} 100%);color:${m.accent}">
+          ${faIn(m.title)}</div>`;
+    art.innerHTML=`
+      <div class="moment-card">
+        ${imgB}
+        <div class="moment-body">
+          <div class="moment-date">${esc(m.date)}</div>
+          <h3 class="moment-title">${esc(m.title)}</h3>
+          <p class="moment-text">${esc(m.text)}</p>
+          ${m.tags.length?`<div class="moment-tags">${m.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}
+        </div>
+        <div class="moment-footer">
+          <div class="moment-actions">
+            <button class="icon-btn" onclick="openPanel(${m.id})" title="ویرایش">✎</button>
+            <button class="icon-btn danger" onclick="deleteMoment(${m.id})" title="حذف">✕</button>
+          </div>
+          <div style="width:12px;height:12px;border-radius:50%;background:${m.accent};opacity:.72"></div>
+        </div>
+      </div>`;
+    track.appendChild(art);
+
+    // ── نقطه sync شده ──
+    const dot=document.createElement('div');
+    dot.className='dot'+(i===activeIdx?' active':'');
+    dot.title=m.title;
+    dot.onclick=()=>{ snapTo(i); };
+    dotsEl.appendChild(dot);
+  });
+
+  // کارت افزودن
+  const add=document.createElement('div');
+  add.className='add-moment';
+  add.style.animationDelay=(moments.length*.07+.08)+'s';
+  add.setAttribute('role','button'); add.setAttribute('tabindex','0');
+  add.onclick=()=>openPanel(null);
+  add.onkeydown=e=>{if(e.key==='Enter')openPanel(null);};
+  add.innerHTML=`<div class="add-icon">+</div><span>لحظه جدید</span>`;
+  track.appendChild(add);
+
+  // reset موتور اسکرول
+  scrollX=0; targetX=0; velX=0; snapX=null; palIdx=-1; activeIdx=0;
+
+  // پس از رندر، snap به اول
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      applyScroll(0);
+      syncDots();
+      applyPalette(0);
+    });
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  پانل
+// ══════════════════════════════════════════════════════════════════
+function openPanel(id){
+  editId=id;
+  document.getElementById('panelTitle').textContent=id?'ویرایش لحظه':'لحظه جدید';
+  document.getElementById('backdrop').classList.add('open');
+  document.getElementById('panel').classList.add('open');
+  cTags=[]; cAccent=ACCENTS[0]; cImg='';
+  ['pDate','pTitle','pText','pEra','pImgUrl'].forEach(x=>document.getElementById(x).value='');
+  document.getElementById('imgPreviewEl').style.display='none';
+  document.getElementById('imgLabel').style.display='flex';
+  renderChips(); buildColors();
+  if(id){
+    const m=moments.find(x=>x.id===id); if(!m) return;
+    document.getElementById('pDate').value=m.date;
+    document.getElementById('pTitle').value=m.title;
+    document.getElementById('pText').value=m.text;
+    document.getElementById('pEra').value=m.era||'';
+    cTags=[...m.tags]; cAccent=m.accent; cImg=m.img||'';
+    if(m.img){
+      document.getElementById('imgPreviewEl').src=m.img;
+      document.getElementById('imgPreviewEl').style.display='block';
+      document.getElementById('imgLabel').style.display='none';
+    }
+    renderChips(); buildColors();
+  }
+  document.getElementById('pTitle').focus();
+}
+function closePanel(){
+  document.getElementById('backdrop').classList.remove('open');
+  document.getElementById('panel').classList.remove('open');
+  editId=null;
+}
+function saveMoment(){
+  const title=document.getElementById('pTitle').value.trim();
+  if(!title){flash('pTitle');return;}
+  const obj={
+    id:editId||Date.now(),
+    era:document.getElementById('pEra').value.trim(),
+    date:document.getElementById('pDate').value.trim()||'—',
+    title,text:document.getElementById('pText').value.trim(),
+    tags:[...cTags],accent:cAccent,img:cImg
+  };
+  if(editId){
+    const i=moments.findIndex(x=>x.id===editId);
+    if(i!==-1) moments[i]=obj;
+    showToast('لحظه به‌روز شد');
+  } else {
+    moments.push(obj);
+    showToast('لحظه افزوده شد');
+  }
+  save(); closePanel(); render();
+  if(!editId) setTimeout(()=>snapTo(moments.length-1),140);
+}
+function deleteMoment(id){
+  if(!confirm('این لحظه حذف شود؟')) return;
+  moments=moments.filter(m=>m.id!==id);
+  save(); render(); showToast('لحظه حذف شد');
+}
+function handleTag(e){
+  if(e.key==='Enter'||e.key===','){
+    e.preventDefault();
+    const v=e.target.value.replace(',','').trim();
+    if(v&&!cTags.includes(v)){cTags.push(v);renderChips();}
+    e.target.value='';
+  } else if(e.key==='Backspace'&&e.target.value===''&&cTags.length){
+    cTags.pop(); renderChips();
+  }
+}
+function removeTag(t){cTags=cTags.filter(x=>x!==t);renderChips();}
+function renderChips(){
+  const w=document.getElementById('tagsWrap');
+  const inp=document.getElementById('tagInput');
+  w.innerHTML='';
+  cTags.forEach(t=>{
+    const c=document.createElement('div'); c.className='tag-chip';
+    c.innerHTML=`${esc(t)}<span class="rm" onclick="removeTag('${esc(t)}')">×</span>`;
+    w.appendChild(c);
+  });
+  w.appendChild(inp);
+}
+function buildColors(){
+  const r=document.getElementById('colorRow'); r.innerHTML='';
+  ACCENTS.forEach(c=>{
+    const b=document.createElement('div');
+    b.className='color-dot-btn'+(c===cAccent?' selected':'');
+    b.style.background=c; b.title=c;
+    b.onclick=()=>{cAccent=c;buildColors();};
+    r.appendChild(b);
+  });
+}
+function handleImg(e){
+  const f=e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=ev=>{
+    cImg=ev.target.result;
+    document.getElementById('imgPreviewEl').src=cImg;
+    document.getElementById('imgPreviewEl').style.display='block';
+    document.getElementById('imgLabel').style.display='none';
+  };
+  rd.readAsDataURL(f);
+}
+function handleImgUrl(url){
+  if(url.startsWith('http')){
+    cImg=url;
+    document.getElementById('imgPreviewEl').src=url;
+    document.getElementById('imgPreviewEl').style.display='block';
+    document.getElementById('imgLabel').style.display='none';
+  }
+}
+function openSettings(){
+  document.getElementById('sName').value=settings.name;
+  document.getElementById('sSubtitle').value=settings.subtitle;
+  document.getElementById('settingsModal').classList.add('open');
+}
+function closeSettings(){document.getElementById('settingsModal').classList.remove('open');}
+function saveSettings(){
+  settings.name=document.getElementById('sName').value.trim()||'پروژه';
+  settings.subtitle=document.getElementById('sSubtitle').value.trim()||'سفر';
+  localStorage.setItem('ch_fa_s',JSON.stringify(settings));
+  closeSettings(); render(); showToast('تنظیمات ذخیره شد');
+}
+function showEraPill(text){
+  const p=document.getElementById('eraPill');
+  p.textContent=text; p.classList.add('visible');
+  clearTimeout(eraPillTimer);
+  eraPillTimer=setTimeout(()=>p.classList.remove('visible'),1800);
+}
+
+// ── کمک‌ها ──
+function save(){localStorage.setItem('ch_fa_m',JSON.stringify(moments));}
+function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function faIn(t){return t.trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('');}
+function h2r(h,a){const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return`rgba(${r},${g},${b},${a})`;}
+function flash(id){const el=document.getElementById(id);el.style.borderColor='#e07b78';el.focus();setTimeout(()=>el.style.borderColor='',1200);}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+
+// ── کیبورد ──
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('panel').classList.contains('open')) return;
+  if(e.key==='ArrowLeft')  snapTo(activeIdx+1);
+  if(e.key==='ArrowRight') snapTo(activeIdx-1);
+  if(e.key==='Escape') closeSettings();
+});
+
+// ══════════════════════════════════════════════════════════════════
+//  بوت
+// ══════════════════════════════════════════════════════════════════
+render();
+initDrag();
+initWheel();
+startRAF();
+</script>
+</body>
+</html>
